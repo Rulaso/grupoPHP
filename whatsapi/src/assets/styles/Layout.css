@@ -1,0 +1,11 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}/*altura mínima del Layout = altura visible de la ventana del navegado*/ 
+
+
+.layout-contenido {
+  flex: 1;
+  padding: 20px 40px;
+}

@@ -1,0 +1,38 @@
+.navbar {
+  background-color: #128c7e;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 12px 40px;
+}
+
+.navbar a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.navbar a:hover {
+  text-decoration: underline;
+}
+
+.navbar-saludo {
+  color: white;
+  font-weight: bold;
+  margin-right: auto;
+}
+
+.navbar button {
+  background-color: #075e54;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.navbar button:hover {
+  background-color: #06483f;
+}

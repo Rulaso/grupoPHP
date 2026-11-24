@@ -1,0 +1,22 @@
+.header {
+  background-color: #075e54;
+  padding: 20px 40px;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.header-logo h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.logo {
+  font-size: 35px;
+}
