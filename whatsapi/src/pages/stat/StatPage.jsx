@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
-function StatPage(){
+function StatPage() {
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('asc');
   const [pagina, setPagina] = useState(1);
   const [usuarios, setUsuarios] = useState([]);
+  const navigate = useNavigate();
+  const [cantPaginas, setCantPaginas] = useState(0);
 
-  
-  const estaLogueado = Boolean(localStorage.getItem('token')); //esto debe estar guardado en el almacenamiento
-  const esAdminBuscador = Boolean(localStorage.getItem('is_admin')); //esto lo tengo que preguntar desde el backend
+  const { usuario, token, estaLogueado } = useAuth();
+  const esAdminBuscador = Boolean(usuario?.is_admin);
+
   useEffect(() => { 
     const cargarUsuarios = async () => {
       try {
@@ -20,17 +24,18 @@ function StatPage(){
             limit: 5,
             offset: (pagina -1) * 5,
           },
-          headers: estaLogueado ? { Authorization: `Bearer ${estaLogueado}` } : {} ,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         };
       
         const respuesta = await axios.get('http://localhost:80/usuarios', config);
+        setCantPaginas(Math.ceil(respuesta.data.total / 5)); 
         setUsuarios(respuesta.data.usuarios ?? []);
       } catch (error) {
         console.error('Error al traer los usuarios: ', error);
       }
     };
     cargarUsuarios();
-  }, [busqueda, orden, pagina] );
+  }, [busqueda, orden, pagina, token] );
 
   const manejarCambioBusqueda = (evento) => {
     setBusqueda(evento.target.value);
@@ -43,6 +48,14 @@ function StatPage(){
   const manejarPaginaSiguiente = () => {
     setPagina((prev) => prev +1);
   };
+
+  const manejarBotonZ = (item) => {
+    if (estaLogueado) {
+      navigate(`/chat/${item.id}`, { state: { contacto: item} });
+    } else {
+      navigate('/login');
+    }
+  }
 
 return (
   <main>
@@ -62,11 +75,11 @@ return (
         <option value="desc">Descendente</option>
       </select>
 
-      <button type="button" onClick={manejarPaginaAnterior}>Anterior</button>
+      <button type="button" onClick={manejarPaginaAnterior} disabled={pagina == 1}>Anterior</button>
 
       <span>Pagina: {pagina}</span>
 
-      <button type="button" onClick={manejarPaginaSiguiente}>Siguiente</button>
+      <button type="button" onClick={manejarPaginaSiguiente} disabled={cantPaginas <= pagina}>Siguiente</button>
 
     </section>
 
@@ -92,7 +105,7 @@ return (
               <td>{item.es_publico ? 'Publico': 'Privado'}</td>
               {esAdminBuscador && <td>{item.cantidad_chats ?? 0}</td>}
               <td>
-                <button type="button">
+                <button type="button" onClick={() => manejarBotonZ(item)}>
                   {estaLogueado ? 'Chat' : ' Ir a login'}
                 </button>
               </td>
@@ -105,7 +118,3 @@ return (
 )
 }
 export default StatPage;
-
-/*function StatPage() {
-  return <h2>Listado de usuarios</h2>;
-}*/
