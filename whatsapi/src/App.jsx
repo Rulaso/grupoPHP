@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -75,7 +76,10 @@ function App() {
 
         <ToastContainer
           position="top-right"
-          autoClose={3000}
+          autoClose={7000}
+          pauseOnHover
+          closeOnClick={false}
+          newestOnTop={false}
         />
 
       </AuthProvider>
@@ -84,6 +88,7 @@ function App() {
 }
 
 export default App;
+
 
 /*
 Todos los componentes dentro de AuthProvider acceden a la autenticacion.
