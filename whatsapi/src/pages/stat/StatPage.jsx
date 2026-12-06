@@ -1,44 +1,44 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { obtenerUsuarios } from '../../services/usuarioService';
 
 function StatPage() {
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('asc');
   const [pagina, setPagina] = useState(1);
   const [usuarios, setUsuarios] = useState([]);
-  const navigate = useNavigate();
   const [cantPaginas, setCantPaginas] = useState(0);
+  const navigate = useNavigate();
 
   const { usuario, token, estaLogueado } = useAuth();
   const esAdminBuscador = Boolean(usuario?.is_admin);
 
-  useEffect(() => { 
+  useEffect(() => {
     const cargarUsuarios = async () => {
       try {
-        const config = {
-          params: {
-            search: busqueda,
-            order: orden,
-            limit: 5,
-            offset: (pagina -1) * 5,
-          },
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        };
-      
-        const respuesta = await axios.get('http://localhost:80/usuarios', config);
-        setCantPaginas(Math.ceil(respuesta.data.total / 5)); 
-        setUsuarios(respuesta.data.usuarios ?? []);
+        const limite = 5;
+        const data = await obtenerUsuarios({
+          busqueda,
+          orden,
+          pagina,
+          limite,
+          token,
+        });
+
+        setCantPaginas(Math.ceil((data.total ?? 0) / limite));
+        setUsuarios(data.usuarios ?? []);
       } catch (error) {
         console.error('Error al traer los usuarios: ', error);
       }
     };
+
     cargarUsuarios();
-  }, [busqueda, orden, pagina, token] );
+  }, [busqueda, orden, pagina, token]);
 
   const manejarCambioBusqueda = (evento) => {
     setBusqueda(evento.target.value);
+    setPagina(1);
   };
 
   const manejarPaginaAnterior = () => {
