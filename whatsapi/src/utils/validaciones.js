@@ -1,63 +1,74 @@
 export function validarUsername(username) {
-  const errores = [];
+    const errores = [];
 
-  if (!username.startsWith('@')) {
-    errores.push('El usuario debe comenzar con @');  //Push añade elemento al array
-  }
+    if (username.trim() === '') {
+        errores.push('El username es obligatorio');
+        return errores;
+    }
 
-  if (username.length < 6 || username.length > 12) {
-    errores.push('El usuario debe tener entre 6 y 12 caracteres');
-  }
+    if (!username.startsWith('@')) {
+        errores.push('Debe comenzar con @');
+    }
 
-  if (!/^@[a-zA-Z0-9]+$/.test(username)) { //.test comprueba si cumple el patron
-    errores.push('Después del @ solo se permiten letras y números');
-  }
+    if (username.length < 6 || username.length > 12) {
+        errores.push('Debe tener entre 6 y 12 caracteres');
+    }
 
-  return errores;
+    if (!/^@[a-zA-Z0-9]+$/.test(username)) {
+        errores.push('Después del @ solo se permiten letras y números');
+    }
+
+    return errores;
 }
 
 export function validarNombre(nombre) {
-  const errores = [];
+    const errores = [];
 
-  if (nombre.trim() === '') {
-    errores.push('El nombre es obligatorio');
-  }
+    if (nombre.trim() === '') {
+        errores.push('El nombre es obligatorio');
+        return errores;
+    }
 
-  if (nombre.trim() === '@') {
-    errores.push('El nombre no puede ser solamente @');
-  }
+    if (nombre.trim() === '@') {
+        errores.push('No puede ser únicamente @');
+    }
 
-  if (nombre.length > 30) {
-    errores.push('El nombre no puede superar los 30 caracteres');
-  }
+    if (nombre.length > 30) {
+        errores.push('No puede superar los 30 caracteres');
+    }
 
-  return errores;
+    return errores;
 }
 
 export function validarPassword(password) {
-  const errores = [];
+    const errores = [];
 
-  if (password.length < 8 || password.length > 15) {
-    errores.push('La contraseña debe tener entre 8 y 15 caracteres');
-  }
+    if (password === '') {
+        errores.push('La contraseña es obligatoria');
+        return errores;
+    }
 
-  if (!/[A-Z]/.test(password)) {
-    errores.push('Debe contener una letra mayúscula');
-  }
+    if (password.length < 8 || password.length > 15) {
+        errores.push('Debe tener entre 8 y 15 caracteres');
+    }
 
-  if (!/[a-z]/.test(password)) {
-    errores.push('Debe contener una letra minúscula');
-  }
+    if (!/[A-Z]/.test(password)) {
+        errores.push('Debe contener una mayúscula');
+    }
 
-  if (!/[0-9]/.test(password)) {
-    errores.push('Debe contener un número');
-  }
+    if (!/[a-z]/.test(password)) {
+        errores.push('Debe contener una minúscula');
+    }
 
-  if (!/[^a-zA-Z0-9\s]/.test(password)) {
-    errores.push('Debe contener un carácter especial');
-  }
+    if (!/[0-9]/.test(password)) {
+        errores.push('Debe contener un número');
+    }
 
-  return errores;
+    if (!/[^a-zA-Z0-9\s]/.test(password)) {
+        errores.push('Debe contener un carácter especial');
+    }
+
+    return errores;
 }
 
 export function validarRepetirPassword(password, repetirPassword) {
