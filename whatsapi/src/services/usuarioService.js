@@ -1,5 +1,18 @@
 import api from './api';
 
+export async function obtenerUsuarios({ busqueda, orden, pagina, limite = 5, token }) {
+    const respuesta = await api.get('/usuarios', {
+        params: {
+            search: busqueda,
+            order: orden,
+            limit: limite,
+            offset: (pagina - 1) * limite,
+        },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    return respuesta.data;
+}
+
 export async function iniciarSesion(datos) {
     const respuesta = await api.post('/login', datos);
     return respuesta.data;
@@ -25,7 +38,6 @@ export async function editarUsuario(id, datos) {
     return respuesta.data;
 }
 
-//Podes usar estas 2 funciones del service
 export async function listarUsuarios(parametros = {}) {
     const respuesta = await api.get('/usuarios', {
         params: parametros

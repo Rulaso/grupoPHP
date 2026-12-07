@@ -50,3 +50,6 @@ Esta modificación permite almacenar la información
 del usuario y el token de autenticación en el frontend,
 gestionar las rutas privadas y autenticar las futuras
 peticiones a la API REST.
+Utilizamos la libreria externa "react-router-dom"
+
+Se modifico la funcion obtenerChats en el modelo de chat para que también devuelva el id de los usuarios involucrados
