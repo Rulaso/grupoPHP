@@ -19,7 +19,8 @@ class Autenticacion{
         }
         try{
             $db = DB::getConnection();
-            if(!Usuario::obtenerUsuario($username, $db)){
+            $usuario = Usuario::obtenerUsuario($username, $db);
+            if(!$usuario){
                 return ResponseJson::json($response, 400,['Status' => 'Bad request', 'username' => 'El nombre de usuario ingresado no corresponde a ningun usuario registrado']);
             } else {
                 $datos = Usuario::obtenerContraseña($username, $db);
@@ -30,7 +31,12 @@ class Autenticacion{
                     $fecha->modify('+5 minutes');
                     $tokenExpired = $fecha->format('Y-m-d H:i:s');
                     Usuario::asignarToken($username, $token, $tokenExpired, $db);
-                    return ResponseJson::json($response, 200,['Status' => 'OK', 'Message' => 'Sesion iniciada', 'token' => $token]);
+                    return ResponseJson::json($response, 200,[
+                        'Status' => 'OK',
+                        'Message' => 'Sesion iniciada',
+                        'token' => $token,
+                        'usuario' => $usuario
+                    ]);
                 }else {
                     return ResponseJson::json($response, 400,['Status' => 'Bad request', 'password' => 'La contraseña ingresada no coincide para el usuario ']);
                 }

@@ -3,8 +3,15 @@ require_once __DIR__ . '/../Helpers/ResponseJson.php';
 
 class Usuario{
     public static function obtenerUsuario($usuario, $db){
-        $datos = $db->query("SELECT username FROM usuario WHERE username = '$usuario'")->fetch(PDO::FETCH_ASSOC);
-        return $datos;
+    $consulta = $db->prepare(
+        "SELECT id, username, nombre, is_admin, es_publico
+         FROM usuario
+         WHERE username = :username"
+    );
+
+        $consulta->execute(['username' => $usuario]);
+
+        return $consulta->fetch(PDO::FETCH_ASSOC);
     }
 
     public static function crearUsuario($usuario, $password, $nombre, $db){

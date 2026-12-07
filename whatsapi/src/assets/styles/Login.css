@@ -1,0 +1,61 @@
+
+.login-contenedor {
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.login-contenedor h2 {
+    text-align: center;
+    color: #075e54;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.login-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.login-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.login-campo label {
+    font-weight: bold;
+    color: #333333;
+}
+
+.login-campo input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.login-campo input:focus {
+    outline: 2px solid #128c7e;
+    border-color: #128c7e;
+}
+
+.login-formulario button {
+    background-color: #075e54;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.login-formulario button:hover {
+    background-color: #128c7e;
+}

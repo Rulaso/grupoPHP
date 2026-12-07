@@ -1,19 +1,52 @@
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-
-
 Utilizamos la libreria externa "react-router-dom"
+
+## Modificaciones realizadas en el backend
+
+### POST /login
+
+**Tipo de modificación:** endpoint existente modificado.
+
+**Motivo:**
+
+La respuesta original del endpoint no devolvía el token
+de autenticación ni los datos del usuario, necesarios
+para gestionar la sesión desde el frontend desarrollado
+en React.
+
+**Cambios realizados:**
+
+- Se modificó el método obtenerUsuario() del modelo
+  Usuario.php para recuperar el ID, username, nombre,
+  is_admin y es_publico del usuario mediante una
+  consulta preparada.
+
+- Se modificó el método login() del controlador
+  Autenticacion.php para incluir el token generado
+  y los datos del usuario en la respuesta JSON
+  cuando el inicio de sesión es exitoso.
+
+- Se conservó la lógica original de validación de
+  credenciales, generación, almacenamiento y
+  vencimiento del token.
+
+**Ejemplo de respuesta actualizada:**
+
+```json
+{
+    "Status": "OK",
+    "Message": "Sesion iniciada",
+    "token": "token_de_ejemplo",
+    "usuario": {
+        "id": 1,
+        "username": "@usuario123",
+        "nombre": "Pedro",
+        "is_admin": 0,
+        "es_publico": 0
+    }
+}
+```
+
+Esta modificación permite almacenar la información
+del usuario y el token de autenticación en el frontend,
+gestionar las rutas privadas y autenticar las futuras
+peticiones a la API REST.
