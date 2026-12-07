@@ -17,3 +17,5 @@ If you are developing a production application, we recommend using TypeScript wi
 
 
 Utilizamos la libreria externa "react-router-dom"
+
+Se modifico la funcion obtenerChats en el modelo de chat para que también devuelva el id de los usuarios involucrados

@@ -1,6 +1,7 @@
 import { useState, useEffect} from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { obtenerChats } from '../../services/chatService';
+import ChatComponent from '../../components/ChatComponent'
 
 function ContactosPage(){
   const [chats, setChat] = useState([]);
@@ -19,17 +20,31 @@ function ContactosPage(){
       }
       buscarChats();
   }, [token]);
+
+  const manejarClickChat = (item) => {
+    if (item.esta_bloqueado == 0){
+      setChatActivo(item);
+    }
+  }
   
   return (
     <main>
       <section>
         <ul>
           {chats.map((item) => (
-          <li key={item.id} title={item.descripcion ? item.descripcion : 'Sin descripcion'}>
+          <li 
+            className={Number(item.esta_bloqueado) ? 'listaChatsBloqueados' : 'listaChats'} 
+            key={item.id} 
+            title={item.descripcion ? item.descripcion : 'Sin descripcion'}
+            onClick={() => manejarClickChat(item)}
+          >
             {item.nombre_otro_usuario} {item.ultimo_mensaje ? item.ultimo_mensaje : 'Sin mensajes'} 
           </li>
           ))}
         </ul>
+      </section>
+      <section>
+          {chatActivo ? (<ChatComponent contactoId={chatActivo.id_otro_usuario} nombreContacto={chatActivo.nombre_otro_usuario}/>) : 'Seleccione un chat'}
       </section>
     </main>
   )

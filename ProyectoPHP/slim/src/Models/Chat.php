@@ -17,6 +17,26 @@ class Chat{
     }
     
     public static function obtenerChats($userID, $db){
+    $datos = $db->query("SELECT c.id, c.nombre, c.descripcion, c.esta_bloqueado,
+        c.creado_por, c.usuario_id,
+        CASE WHEN c.creado_por = '$userID' THEN u2.id ELSE u1.id
+        END AS id_otro_usuario,
+        CASE WHEN c.creado_por = '$userID' THEN u2.nombre ELSE u1.nombre
+        END AS nombre_otro_usuario,
+        m.texto AS ultimo_mensaje
+        FROM chat c
+        INNER JOIN usuario u1 ON u1.id = c.creado_por
+        INNER JOIN usuario u2 ON u2.id = c.usuario_id
+        LEFT JOIN mensaje m ON m.id =
+            (SELECT m2.id FROM mensaje m2 WHERE m2.chat_id = c.id
+            ORDER BY m2.created_at DESC, m2.id DESC LIMIT 1)
+        WHERE c.creado_por = '$userID' OR c.usuario_id = '$userID'
+        ORDER BY m.created_at IS NULL ASC, m.created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+    return $datos;
+}
+
+    /* FUNCIÓN VIEJA (NO DEVUELVE LOS ID DE LOS USUARIOS)
+    public static function obtenerChats($userID, $db){
         $datos = $db->query("SELECT c.id, c.nombre, c.descripcion, c.esta_bloqueado,
         c.creado_por, c.usuario_id,
         CASE WHEN c.creado_por = '$userID' THEN u2.nombre ELSE u1.nombre
@@ -29,7 +49,7 @@ class Chat{
         WHERE c.creado_por = '$userID' OR c.usuario_id = '$userID'
         ORDER BY m.created_at IS NULL ASC, m.created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
         return $datos;
-    }
+    }*/
 
     public static function obtenerIdChat($myID, $user_id, $db){
         $id = $db->query("SELECT id FROM chat
