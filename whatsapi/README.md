@@ -25,6 +25,7 @@ en React.
   y los datos del usuario en la respuesta JSON
   cuando el inicio de sesión es exitoso.
 
+<<<<<<< HEAD
 - Se conservó la lógica original de validación de
   credenciales, generación, almacenamiento y
   vencimiento del token.
@@ -50,6 +51,8 @@ Esta modificación permite almacenar la información
 del usuario y el token de autenticación en el frontend,
 gestionar las rutas privadas y autenticar las futuras
 peticiones a la API REST.
+=======
 Utilizamos la libreria externa "react-router-dom"
 
 Se modifico la funcion obtenerChats en el modelo de chat para que también devuelva el id de los usuarios involucrados
+>>>>>>> eae959eeee9eadd7c18614075d2163581013a160
