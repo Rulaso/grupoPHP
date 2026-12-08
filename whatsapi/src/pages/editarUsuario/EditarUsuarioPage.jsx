@@ -11,6 +11,7 @@ import {
     validarPassword,
     validarRepetirPassword
 } from '../../utils/validaciones';
+import '../../assets/styles/EditarUsuario.css';
 
 function EditarUsuarioPage() {
 
@@ -165,10 +166,10 @@ function EditarUsuarioPage() {
     try {
         const respuesta = await editarUsuario(idUsuario, datos);
 
-        if (idUsuario === usuario.id) {
+        if (esUsuarioPropio) {
             actualizarUsuario({
-                nombre: datos.nombre,
-                es_publico: datos.es_publico
+            nombre: datos.nombre,
+            es_publico: datos.es_publico
             });
         }
 

@@ -80,7 +80,7 @@ function App() {
         </Routes>
 
         <ToastContainer
-          position="top-right"
+          position="bottom-right"
           autoClose={7000}
           pauseOnHover
           closeOnClick={false}
