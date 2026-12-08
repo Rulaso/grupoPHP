@@ -1,4 +1,14 @@
-Utilizamos la libreria externa "react-router-dom"
+# WhatsAPI
+
+## Librerías externas utilizadas
+
+- **React Router DOM (7.18.6):** utilizada para gestionar la navegación entre páginas y las rutas públicas y protegidas de la aplicación.
+
+- **Axios (1.21.1):** utilizada para realizar peticiones HTTP a la API REST, enviar el token de autenticación y gestionar las respuestas del backend.
+
+- **React Toastify (11.2.0):** utilizada para mostrar notificaciones de éxito, error y advertencia al usuario, evitando el uso de alertas nativas del navegador.
+
+
 
 ## Modificaciones realizadas en el backend
 
