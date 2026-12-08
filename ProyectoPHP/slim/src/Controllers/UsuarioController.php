@@ -116,6 +116,13 @@ class usuarioController
             try{
                 if (Usuario::esAdmin($id, $db) || $id == $userId){
                     $userData = Usuario::obteneInfo($userId,$db);
+
+                    if ($userData === false) {
+                        return ResponseJson::json($response,404,
+                        ["status" => "Not Found",
+                        "user_id" => "El usuario no existe"]);
+                    }
+
                     return ResponseJson::json($response,200,$userData);
                 }
                 else{

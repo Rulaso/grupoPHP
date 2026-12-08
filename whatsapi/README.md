@@ -50,6 +50,43 @@ Esta modificación permite almacenar la información
 del usuario y el token de autenticación en el frontend,
 gestionar las rutas privadas y autenticar las futuras
 peticiones a la API REST.
+
+
+
+### GET /usuarios
+
+**Archivo modificado:** `ProyectoPHP/src/Middlewares/AuthOpcionalToken.php`
+
+**Modificación realizada:**
+
+Anteriormente, cuando se enviaba un token vencido o inválido, el middleware permitía continuar la petición como visitante.
+
+Se incorporó una condición para devolver una respuesta HTTP 401 Unauthorized cuando se envía un token no válido.
+
+Las peticiones realizadas por visitantes sin token y usuarios con tokens válidos conservan su funcionamiento original.
+
+**Motivo de la modificación:**
+
+Permitir que el frontend detecte sesiones vencidas o inválidas mediante el interceptor de Axios, cierre automáticamente la sesión local, notifique al usuario y lo redirija al login.
+
+No se modificaron la ruta, el método HTTP ni los parámetros del endpoint.
+
+
+
+### GET /usuarios/{user_id}
+
+Archivo modificado: ProyectoPHP/src/Controllers/UsuarioController.php.
+
+Anteriormente, al consultar un usuario inexistente, el endpoint devolvía un error 500 debido a que el modelo retornaba false y ResponseJson::json() esperaba un array.
+
+Se agregó una comprobación en el método getUsuarios() para devolver un código HTTP 404 y un mensaje indicando que el usuario no existe.
+
+Motivo: gestionar correctamente la consulta de usuarios inexistentes y permitir que el frontend informe el error correspondiente.
+
+No se modificó la ruta, el método HTTP ni los parámetros del endpoint.
+
+
+
 Utilizamos la libreria externa "react-router-dom"
 
 Se modifico la funcion obtenerChats en el modelo de chat para que también devuelva el id de los usuarios involucrados

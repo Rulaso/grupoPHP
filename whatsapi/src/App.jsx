@@ -53,6 +53,11 @@ function App() {
               />
 
               <Route
+                path="editar-usuario/:id"
+                element={<EditarUsuarioPage />}
+              />
+
+              <Route
                 path="contactos"
                 element={<ContactosPage />}
               />

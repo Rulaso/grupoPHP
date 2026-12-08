@@ -5,16 +5,42 @@ import { toast } from 'react-toastify';
 //React Toastify lo usamos en lugar de alert()
 import { useAuth } from '../context/AuthContext'; 
 import '../assets/styles/NavBar.css';
+import { cerrarSesion } from '../services/usuarioService';
 
 function NavBarComponent() {
 
   const { usuario, estaLogueado, logout } = useAuth();
   const navigate = useNavigate(); //Funcion para cambiar de pagina
 
-  function handleLogout() {
-    logout(); //Elimina el usuario y el token de la sesion local
-    toast.success('Sesión cerrada correctamente'); //Muestra notificacion
-    navigate('/'); //Regresa a la pagina principal
+  async function handleLogout() {
+
+    let sesionExpirada = false;
+
+    try {
+        const respuesta = await cerrarSesion();
+
+        toast.success(
+            respuesta.Message || 'Sesión cerrada correctamente'
+        );
+
+    } catch (error) {
+
+        if (error.sesionExpirada) {
+            sesionExpirada = true;
+
+        } else {
+            toast.warning(
+                'No se pudo cerrar la sesión en el servidor. Se cerró la sesión local.'
+            );
+        }
+
+    } finally {
+
+        if (!sesionExpirada) {
+            logout();
+            navigate('/');
+        }
+    }
   }
 
   return (

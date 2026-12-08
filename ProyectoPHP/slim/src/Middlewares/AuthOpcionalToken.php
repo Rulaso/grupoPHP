@@ -13,6 +13,16 @@ class AuthOpcionalToken{
             $token = trim(str_replace("Bearer", '', $authHeader));
            
             $id = self::estaLogueado($token, $db);
+
+            if ($token !== '' && $id === null) {
+                $response = new \Slim\Psr7\Response();
+
+                return ResponseJson::json($response, 401, [
+                'Status' => 'Unauthorized',
+                'token' => 'Tenes que estar logueado para hacer esta accion'
+                ]);
+            }
+
             return $handler->handle($request->withAttribute('userID', $id)->withAttribute('db', $db));
             
         } catch (PDOException $e){
