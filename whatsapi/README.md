@@ -118,6 +118,7 @@ Permitir que el frontend identifique correctamente al contacto y al creador del 
 - Se incorporó una validación para restringir los mensajes enviados por usuarios normales a administradores.
 - Se utilizaron consultas preparadas para almacenar correctamente mensajes con caracteres especiales.
 - Se incorporó una transacción para guardar conjuntamente el chat y su primer mensaje.
+- Se ajustó la validación de mensajes vacíos para permitir el envío de mensajes válidos como "0".
 
 **Motivo:**
 

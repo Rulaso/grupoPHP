@@ -22,7 +22,7 @@ class ChatController{
             'Status' => 'Bad request',
             'user_id' => 'El ID debe ser numérico']);
         }
-        if (empty(trim($mensaje)) || strlen($mensaje) > 255) {
+        if (trim($mensaje) === '' || strlen($mensaje) > 255) {
             return ResponseJson::json($response, 400, [
             'Status' => 'Bad request',
             'mensaje' => 'El mensaje se encuentra vacío o supera el límite de 255 caracteres']);
