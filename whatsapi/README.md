@@ -65,7 +65,7 @@ peticiones a la API REST.
 
 ### GET /usuarios
 
-**Archivo modificado:** `ProyectoPHP/src/Middlewares/AuthOpcionalToken.php`
+**Archivo modificado:** `ProyectoPHP/slim/src/Middlewares/AuthOpcionalToken.php`
 
 **Modificación realizada:**
 
@@ -85,7 +85,7 @@ No se modificaron la ruta, el método HTTP ni los parámetros del endpoint.
 
 ### GET /usuarios/{user_id}
 
-Archivo modificado: ProyectoPHP/src/Controllers/UsuarioController.php.
+Archivo modificado: ProyectoPHP/slim/src/Controllers/UsuarioController.php.
 
 Anteriormente, al consultar un usuario inexistente, el endpoint devolvía un error 500 debido a que el modelo retornaba false y ResponseJson::json() esperaba un array.
 
@@ -97,6 +97,51 @@ No se modificó la ruta, el método HTTP ni los parámetros del endpoint.
 
 
 
-Utilizamos la libreria externa "react-router-dom"
+### GET /chats
 
-Se modifico la funcion obtenerChats en el modelo de chat para que también devuelva el id de los usuarios involucrados
+**Tipo de modificación:** endpoint existente modificado.
+
+**Cambios realizados:**
+
+- Se modificó el método obtenerChats() del modelo Chat.php para devolver los identificadores de los usuarios involucrados, el color del chat y la condición de administrador del contacto.
+
+**Motivo:**
+
+Permitir que el frontend identifique correctamente al contacto y al creador del chat, recupere su configuración y aplique las restricciones correspondientes.
+
+### POST /chats/{user_id}
+
+**Tipo de modificación:** endpoint existente modificado.
+
+**Cambios realizados:**
+
+- Se incorporó una validación para restringir los mensajes enviados por usuarios normales a administradores.
+- Se utilizaron consultas preparadas para almacenar correctamente mensajes con caracteres especiales.
+- Se incorporó una transacción para guardar conjuntamente el chat y su primer mensaje.
+
+**Motivo:**
+
+Cumplir las restricciones de envío establecidas en la consigna de React y evitar la creación de chats vacíos cuando falla el almacenamiento del primer mensaje.
+
+### PUT /chats/{user_id}
+
+**Tipo de modificación:** endpoint existente modificado.
+
+**Cambios realizados:**
+
+- Se permitió enviar valores vacíos para la descripción y el color del chat.
+- Se incorporó una comprobación para que únicamente el creador pueda modificar dichos campos.
+
+**Motivo:**
+
+Permitir eliminar la descripción, restablecer el color predeterminado y respetar los permisos establecidos en la consigna de React.
+
+### DELETE /mensajes/{message_id}
+
+**Tipo de endpoint:** endpoint existente utilizado desde React.
+
+**Modo de acceso:**
+
+Desde el chat, el usuario puede eliminar sus propios mensajes mediante la opción de eliminación correspondiente. La petición se realiza utilizando Axios y el token de autenticación.
+
+El endpoint recibe el identificador del mensaje que se desea eliminar.

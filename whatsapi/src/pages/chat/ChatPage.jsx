@@ -9,9 +9,14 @@ function ChatPage() {
   return (
     <main className="chat-page">
       <ChatComponent
+        key={id}
         contactoId={id}
         nombreContacto={contacto?.nombre ?? 'Chat'}
-        contactoEsAdmin={Number(contacto?.is_admin) === 1}
+        contactoEsAdmin={
+          contacto?.is_admin != null
+          ? Number(contacto.is_admin) === 1
+          : undefined
+        }
       />
     </main>
   );

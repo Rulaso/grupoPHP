@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { obtenerHistorial, enviarMensaje, eliminarMensaje, actualizarChat, obtenerChats } from '../services/chatService';
-import { eliminarUsuario, modificarPasswordUsuario, obtenerUsuarios } from '../services/usuarioService';
-import { validarMensaje, validarDescripcion, validarColor, validarPassword } from '../utils/validaciones';
+import { eliminarUsuario, listarUsuarios } from '../services/usuarioService';
+import { validarMensaje, validarDescripcion, validarColor } from '../utils/validaciones';
 import '../assets/styles/ChatComponent.css';
 
 const COLOR_DEFECTO = '#fff9c4';
@@ -16,18 +16,15 @@ const obtenerMensajeError = (err, mensajePorDefecto) => {
   return dataError?.mensaje || dataError?.message || dataError?.Message || mensajePorDefecto;
 };
 
-function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, esCreador = false, chatInicial = null }) {
+function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin, chatInicial = null, onChatActualizado }) {
   const { token, estaLogueado, usuario } = useAuth();
   const navigate = useNavigate();
   const panelRef = useRef(null);
 
-  const valorAdminContexto = usuario?.is_admin ?? usuario?.isAdmin ?? usuario?.es_admin;
-  const tieneAdminEnContexto = valorAdminContexto !== undefined;
-  const esAdminDesdeContexto = esVerdadero(valorAdminContexto);
-  const tieneRolContactoInicial = chatInicial?.otro_es_admin !== undefined;
-  const contactoEsAdminInicial = tieneRolContactoInicial
+  const esAdmin = esVerdadero(usuario?.is_admin);
+  const contactoEsAdminInicial = chatInicial?.otro_es_admin != null
     ? esVerdadero(chatInicial.otro_es_admin)
-    : esVerdadero(contactoEsAdmin);
+    : contactoEsAdmin;
 
   const [mensajes, setMensajes] = useState([]);
   const [nuevoMensaje, setNuevoMensaje] = useState('');
@@ -39,51 +36,69 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [estaBloqueado, setEstaBloqueado] = useState(esVerdadero(chatInicial?.esta_bloqueado));
   const [descripcion, setDescripcion] = useState(chatInicial?.descripcion ?? '');
-  const [color, setColor] = useState(chatInicial?.color || COLOR_DEFECTO);
-  const [esCreadorChat, setEsCreadorChat] = useState(Boolean(esCreador));
+  const [color, setColor] = useState(chatInicial?.color ?? '');
+  const [esCreadorChat, setEsCreadorChat] = useState(
+    chatInicial != null && Number(chatInicial.creado_por) === Number(usuario?.id)
+  );
 
   const [confirmandoBaja, setConfirmandoBaja] = useState(false);
-  const [mostrarFormPassword, setMostrarFormPassword] = useState(false);
-  const [nuevaPassword, setNuevaPassword] = useState('');
 
-  const [esAdmin, setEsAdmin] = useState(esAdminDesdeContexto);
   const [contactoEsAdminReal, setContactoEsAdminReal] = useState(contactoEsAdminInicial);
+  const [nombreContactoReal, setNombreContactoReal] = useState(nombreContacto);
 
-  const esUsuarioComunConAdmin = !esAdmin && contactoEsAdminReal;
-  const esAdminConUsuarioComun = esAdmin && !contactoEsAdminReal;
+  const esUsuarioComunConAdmin = !esAdmin && contactoEsAdminReal === true;
+  const esAdminConUsuarioComun = esAdmin && contactoEsAdminReal === false;
 
   const limpiarAvisos = useCallback(() => {
     setError('');
     setExito('');
   }, []);
 
-  const aplicarDatosChat = useCallback((chat, creador = false) => {
+  const aplicarDatosChat = useCallback((chat) => {
     setEstaBloqueado(esVerdadero(chat?.esta_bloqueado));
     setDescripcion(chat?.descripcion ?? '');
-    setColor(chat?.color || COLOR_DEFECTO);
-    setEsCreadorChat(Boolean(creador));
-  }, []);
+    setColor(chat?.color ?? '');
+    setEsCreadorChat(chat != null && Number(chat.creado_por) === Number(usuario?.id));
 
-  const recargarMensajes = useCallback(async (cantidad = LIMITE_MENSAJES) => {
-    const data = await obtenerHistorial(contactoId, cantidad, token);
+    if (chat?.otro_es_admin != null) {
+      setContactoEsAdminReal(esVerdadero(chat.otro_es_admin));
+    }
+
+    if (chat?.nombre_otro_usuario) {
+      setNombreContactoReal(chat.nombre_otro_usuario);
+    }
+  }, [usuario?.id]);
+
+  const recargarMensajes = useCallback(async () => {
+    const data = await obtenerHistorial(
+        contactoId,
+        LIMITE_MENSAJES,
+        token
+    );
+
     const lista = data ?? [];
-    setMensajes(lista);
-    setHayMasMensajes(lista.length === cantidad);
+
+    setMensajes((prev) => {
+        const mensajesPorId = new Map(
+            prev.map((m) => [Number(m.id), m])
+        );
+
+        lista.forEach((m) => {
+            mensajesPorId.set(Number(m.id), m);
+        });
+
+        return [...mensajesPorId.values()].sort(
+            (a, b) => Number(a.id) - Number(b.id)
+        );
+    });
+
+    if (lista.length < LIMITE_MENSAJES) {
+        setHayMasMensajes(false);
+    }
   }, [contactoId, token]);
 
   useEffect(() => {
-    limpiarAvisos();
-    setNuevoMensaje('');
-    setMenuAbierto(false);
-    setConfirmandoBaja(false);
-    setMostrarFormPassword(false);
-    setNuevaPassword('');
-
-    if (!estaLogueado || !contactoId) {
-      setMensajes([]);
-      setHayMasMensajes(false);
-      return;
-    }
+    if (!estaLogueado || !contactoId) return;
 
     let activo = true;
 
@@ -107,30 +122,37 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
     return () => {
       activo = false;
     };
-  }, [contactoId, token, estaLogueado, limpiarAvisos]);
+  }, [contactoId, token, estaLogueado]);
 
   useEffect(() => {
-    if (chatInicial) {
-      aplicarDatosChat(chatInicial, esCreador);
-      return;
-    }
-
-    if (!estaLogueado || !contactoId) {
-      aplicarDatosChat(null, false);
-      return;
-    }
+    if (!estaLogueado || !contactoId) return;
 
     let activo = true;
 
     const cargarDatosChat = async () => {
       try {
-        const chats = await obtenerChats(token);
+        const chats = await obtenerChats();
         if (!activo) return;
-        const chatActual = (chats ?? []).find((c) => Number(c.id_otro_usuario) === Number(contactoId));
-        aplicarDatosChat(chatActual, Boolean(chatActual) && Number(chatActual.creado_por) !== Number(contactoId));
+        const chatActual = (chats ?? []).find(
+          (c) => Number(c.id_otro_usuario) === Number(contactoId)
+        );
+        aplicarDatosChat(chatActual);
+        if (!chatActual && contactoEsAdminInicial == null) {
+          const respuesta = await listarUsuarios();
+          if (!activo) return;
+          const contacto = respuesta.usuarios.find(
+            (u) => Number(u.id) === Number(contactoId)
+          );
+          if (!contacto) {
+            setError('No se encontró el contacto.');
+            return;
+          }
+          setNombreContactoReal(contacto.nombre);
+          setContactoEsAdminReal(esVerdadero(contacto.is_admin));
+        }
       } catch (err) {
-        if (!activo) return;
-        console.error('Error al obtener los datos del chat: ', err);
+        if (!activo || err.sesionExpirada) return;
+        setError('No se pudieron obtener los datos del contacto.');
       }
     };
 
@@ -139,45 +161,7 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
     return () => {
       activo = false;
     };
-  }, [contactoId, chatInicial, esCreador, estaLogueado, token, aplicarDatosChat]);
-
-  useEffect(() => {
-    setEsAdmin(esAdminDesdeContexto);
-    setContactoEsAdminReal(contactoEsAdminInicial);
-
-    if (!estaLogueado || !contactoId) return;
-    if (tieneAdminEnContexto && tieneRolContactoInicial) return;
-
-    let activo = true;
-
-    const cargarRoles = async () => {
-      try {
-        const data = await obtenerUsuarios({ busqueda: '', orden: 'asc', pagina: 1, limite: 100, token });
-        if (!activo) return;
-        const listaUsuarios = data?.usuarios ?? (Array.isArray(data) ? data : []);
-
-        if (listaUsuarios.length > 0 && listaUsuarios[0].cantidad_chats !== undefined) {
-          setEsAdmin(true);
-        } else if (!tieneAdminEnContexto) {
-          setEsAdmin(false);
-        }
-
-        const contactoEncontrado = listaUsuarios.find((u) => Number(u.id) === Number(contactoId));
-        if (contactoEncontrado) {
-          setContactoEsAdminReal(esVerdadero(contactoEncontrado.is_admin));
-        }
-      } catch (err) {
-        if (!activo) return;
-        console.error('Error al verificar los roles del chat: ', err);
-      }
-    };
-
-    cargarRoles();
-
-    return () => {
-      activo = false;
-    };
-  }, [contactoId, esAdminDesdeContexto, tieneAdminEnContexto, tieneRolContactoInicial, contactoEsAdminInicial, estaLogueado, token]);
+  }, [contactoId, chatInicial, estaLogueado, token, aplicarDatosChat, contactoEsAdminInicial]);
 
   useEffect(() => {
     if (panelRef.current) {
@@ -214,15 +198,18 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
   };
 
   const enviarTexto = async (texto, mensajeError) => {
+    if (contactoEsAdminReal == null) return false;
     limpiarAvisos();
 
     try {
-      const esPrimerMensaje = mensajes.length === 0;
       await enviarMensaje(contactoId, texto, token);
-      if (esPrimerMensaje) setEsCreadorChat(true);
+      const chats = await obtenerChats();
+      aplicarDatosChat(chats.find(
+        (c) => Number(c.id_otro_usuario) === Number(contactoId)
+      ));
 
-      const cantidadARecargar = Math.max(LIMITE_MENSAJES, mensajes.length + 1);
-      await recargarMensajes(cantidadARecargar);
+      await recargarMensajes();
+      await onChatActualizado?.();
       return true;
     } catch (err) {
       setError(obtenerMensajeError(err, mensajeError));
@@ -252,6 +239,7 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
     try {
       await eliminarMensaje(mensajeId, token);
       setMensajes((prev) => prev.filter((msg) => msg.id !== mensajeId));
+      await onChatActualizado?.();
     } catch (err) {
       setError(obtenerMensajeError(err, 'No se pudo eliminar el mensaje'));
     }
@@ -265,6 +253,7 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
       setEstaBloqueado(true);
       setMenuAbierto(false);
       setExito('El chat fue bloqueado.');
+      await onChatActualizado?.();
     } catch (err) {
       setError(obtenerMensajeError(err, 'No se pudo bloquear el chat'));
     }
@@ -282,14 +271,16 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
     }
 
     try {
-      const payload = {};
-      if (descripcionLimpia !== '') payload.descripcion = descripcionLimpia;
-      if (color !== '') payload.color = color;
+      const payload = {
+        descripcion: descripcionLimpia,
+        color: color,
+      };
 
       await actualizarChat(contactoId, payload, token);
       setDescripcion(descripcionLimpia);
       setMenuAbierto(false);
       setExito('Configuración del chat actualizada.');
+      await onChatActualizado?.();
     } catch (err) {
       setError(obtenerMensajeError(err, 'No se pudo actualizar el chat'));
     }
@@ -300,30 +291,14 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
 
     try {
       await eliminarUsuario(contactoId, token);
-      navigate('/');
+      if (onChatActualizado) {
+        await onChatActualizado();
+      } else {
+        navigate('/contactos');
+      }
     } catch (err) {
       setError(obtenerMensajeError(err, 'No se pudo eliminar el usuario'));
       setConfirmandoBaja(false);
-    }
-  };
-
-  const manejarModificarPassword = async (evento) => {
-    evento.preventDefault();
-    limpiarAvisos();
-
-    const erroresPass = validarPassword(nuevaPassword);
-    if (erroresPass.length > 0) {
-      setError(erroresPass[0]);
-      return;
-    }
-
-    try {
-      await modificarPasswordUsuario(contactoId, nuevaPassword, token);
-      setNuevaPassword('');
-      setMostrarFormPassword(false);
-      setExito('Contraseña modificada correctamente.');
-    } catch (err) {
-      setError(obtenerMensajeError(err, 'No se pudo modificar la contraseña'));
     }
   };
 
@@ -331,7 +306,7 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
     <div className="chatPanel" ref={panelRef}>
       <header className="chatHeader">
         <div>
-          <h2>{nombreContacto}</h2>
+          <h2>{nombreContactoReal}</h2>
           {descripcion && <p className="chat-descripcion">{descripcion}</p>}
         </div>
         <button type="button" className="btn-menu-chat" onClick={() => setMenuAbierto((prev) => !prev)}>⋮</button>
@@ -348,13 +323,21 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
           {esCreadorChat && (
             <form className="chat-config-form" onSubmit={manejarGuardarConfigChat}>
               <label>
-                Descripción (20-40 caracteres):
+                Descripción (opcional, 20-40 caracteres):
                 <input type="text" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
               </label>
               <label>
                 Color de fondo:
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+                <input
+                  type="color"
+                  value={color || COLOR_DEFECTO}
+                  onChange={(e) => setColor(e.target.value)}
+                />
               </label>
+
+              <button type="button" onClick={() => setColor('')}>
+                Restablecer color
+              </button>
               <button type="submit">Guardar cambios</button>
             </form>
           )}
@@ -367,20 +350,14 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
             <button type="button" onClick={() => setConfirmandoBaja(true)}>Eliminar usuario</button>
           ) : (
             <div className="confirmacion-baja">
-              <span>¿Confirmás eliminar a {nombreContacto}?</span>
+              <span>¿Confirmás eliminar a {nombreContactoReal}?</span>
               <button type="button" onClick={manejarEliminarUsuario}>Confirmar</button>
               <button type="button" onClick={() => setConfirmandoBaja(false)}>Cancelar</button>
             </div>
           )}
 
-          <button type="button" onClick={() => setMostrarFormPassword((prev) => !prev)}>Modificar password</button>
+          <button type="button" onClick={() => navigate(`/editar-usuario/${contactoId}`)}>Modificar password</button>
 
-          {mostrarFormPassword && (
-            <form onSubmit={manejarModificarPassword}>
-              <input type="password" value={nuevaPassword} onChange={(e) => setNuevaPassword(e.target.value)} placeholder="Nueva contraseña..." />
-              <button type="submit">Guardar password</button>
-            </form>
-          )}
         </div>
       )}
 
@@ -414,6 +391,8 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin = false, es
 
         {estaBloqueado ? (
           <p className="chat-bloqueado-aviso">Este chat está bloqueado. No se pueden enviar mensajes.</p>
+        ) : contactoEsAdminReal == null ? (
+          <p>No se puede enviar hasta identificar al contacto.</p>
         ) : esUsuarioComunConAdmin ? (
           <div className="chat-opciones-admin">
             <p>Solo podés enviar una de estas solicitudes al administrador:</p>

@@ -165,7 +165,7 @@ class Usuario{
 
     public static function obtenerUsuarioPorID($enviadoID, $db)
     {
-        $datos = $db->query("SELECT id, username, nombre
+        $datos = $db->query("SELECT id, username, nombre, is_admin
         FROM usuario WHERE id = $enviadoID")->fetch(PDO::FETCH_ASSOC);
         return $datos;
     }

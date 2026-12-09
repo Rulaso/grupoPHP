@@ -38,9 +38,27 @@ class ChatController{
                 'user_id' => 'El usuario ingresado no existe']);
             }
 
+            $emisor = Usuario::obtenerUsuarioPorID($userID, $db);
+
+            if ((int)$emisor['is_admin'] === 0 &&
+                (int)$enviado['is_admin'] === 1) {
+
+                if (!in_array($mensaje, ['modificar password', 'dar de baja'], true)) {
+                    return ResponseJson::json($response, 400, [
+                    'Status' => 'Bad request',
+                    'mensaje' => 'Solo se permite solicitar modificar password o dar de baja'
+                    ]);
+                }
+            }
+
             if (!$chat) {
+                $db->beginTransaction();
+
                 $chatID = Chat::crearChat($userID, $enviadoID, $enviado['nombre'], $db);
                 Mensaje::subirMensaje($mensaje, $userID, $chatID, $db);
+
+                $db->commit();
+
                 return ResponseJson::json($response, 201, [
                 'Status' => 'OK',
                 'Message' => 'Se creó el chat y se envió el mensaje']);
@@ -70,6 +88,10 @@ class ChatController{
             'Message' => 'Se envió el mensaje']);
         } 
         catch (PDOException $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
             return ResponseJson::dbError($response, $e);
         }
         finally{
@@ -122,7 +144,7 @@ class ChatController{
             }
             if (isset($datos['descripcion'])) {
                 $descripcion = trim($datos['descripcion']);
-                if (!preg_match('/^[a-zA-Z0-9 ]{20,40}$/', $descripcion)) {
+                if ($descripcion !== '' && !preg_match('/^[a-zA-Z0-9 ]{20,40}$/', $descripcion)) {
                     DB::closeConnection($db);
                     return ResponseJson::json($response, 400, [
                     "status" => "Bad Request",
@@ -131,7 +153,7 @@ class ChatController{
             }
             if(isset($datos['color'])){
                 $color = trim ($datos['color']);
-                if (!preg_match('/^#[a-fA-F0-9]{6}$/', $color)){
+                if ($color !== '' && !preg_match('/^#[a-fA-F0-9]{6}$/', $color)){
                     DB::closeConnection($db);
                     return ResponseJson::json($response,400,
                     ["status" => "Bad Request",
@@ -149,8 +171,21 @@ class ChatController{
             }
 
             try{
-                $chatID = Chat::obtenerIdChat($myID, $user_id, $db);
-                if($chatID !== false){
+                $chat = Chat::buscarChat($myID, $user_id, $db);
+
+                if ($chat !== false) {
+                    $chatID = $chat['id'];
+
+                    if (
+                        (isset($datos['descripcion']) || isset($datos['color'])) &&
+                        (int)$chat['creado_por'] !== (int)$myID
+                    ) {
+                        return ResponseJson::json($response, 403, [
+                            "status" => "Forbidden",
+                            "chat" => "Solo el creador puede modificar la descripción y el color"
+                        ]);
+                    }           
+                    
                     if (isset($datos['esta_bloqueado'])){
                         $bloqueo = Chat::editarBloqueo($chatID,$db,$esta_bloqueado);
                         if(!$bloqueo){

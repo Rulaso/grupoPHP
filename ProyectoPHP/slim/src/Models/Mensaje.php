@@ -15,8 +15,14 @@ class Mensaje{
     }
 
     public static function subirMensaje($mensaje, $creadoID, $chatID, $db){
-        $db->query("INSERT INTO mensaje (chat_id, enviado_por, texto)
-        VALUES ($chatID, $creadoID, '$mensaje')");
+        $consulta = $db->prepare("INSERT INTO mensaje (chat_id, enviado_por, texto)
+        VALUES (:chat_id, :enviado_por, :texto)");
+
+        $consulta->execute([
+            'chat_id' => $chatID,
+            'enviado_por' => $creadoID,
+            'texto' => $mensaje
+        ]);
     }
 
     public static function buscarCreador($chatID, $db){

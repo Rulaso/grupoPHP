@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { obtenerUsuarios } from '../../services/usuarioService';
 import '../../assets/styles/StatPage.css';
+import { toast } from 'react-toastify';
 
 function StatPage() {
   const [busqueda, setBusqueda] = useState('');
@@ -13,9 +14,11 @@ function StatPage() {
   const navigate = useNavigate();
 
   const { usuario, token, estaLogueado } = useAuth();
-  const esAdminBuscador = Boolean(usuario?.is_admin);
+  const esAdminBuscador = Number(usuario?.is_admin) === 1;
 
   useEffect(() => {
+    let activo = true;
+
     const cargarUsuarios = async () => {
       try {
         const limite = 5;
@@ -27,15 +30,24 @@ function StatPage() {
           token,
         });
 
+        if (!activo) return;
+
         setCantPaginas(Math.ceil((data.total ?? 0) / limite));
         setUsuarios(data.usuarios ?? []);
-      } catch (error) {
-        console.error('Error al traer los usuarios: ', error);
-      }
-    };
+    } catch (error) {
+      if (!activo || error.sesionExpirada) return;
 
-    cargarUsuarios();
-  }, [busqueda, orden, pagina, token]);
+      console.error('Error al traer los usuarios: ', error);
+      toast.error('No se pudo obtener el listado de usuarios.');
+    }
+  };
+
+  cargarUsuarios();
+
+  return () => {
+    activo = false;
+  };
+}, [busqueda, orden, pagina, token]);
 
   const manejarCambioBusqueda = (evento) => {
     setBusqueda(evento.target.value);
@@ -100,12 +112,12 @@ return (
           {usuarios.map((item) => (
             <tr 
               key={item.id}
-              className={!item.es_publico ? 'usuario privado' : ' '}
+              className={Number(item.es_publico) === 0 ? 'usuario privado' : ''}
             >
               <td>
-                {item.nombre} {item.is_admin ? '⭐' : ''}
+                {item.nombre} {Number(item.is_admin) === 1 ? '⭐' : ''}
               </td>
-              <td>{item.es_publico ? 'Publico': 'Privado'}</td>
+              <td>{Number(item.es_publico) === 1 ? 'Público' : 'Privado'}</td>
               {esAdminBuscador && <td>{item.cantidad_chats ?? 0}</td>}
               <td>
                 <button className="stat-btn-accion" type="button" onClick={() => manejarBotonZ(item)}>

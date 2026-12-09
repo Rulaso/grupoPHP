@@ -1,13 +1,3 @@
-/*por ahora la parte que hay que arreglar es la funcion manejarSumbit, especialmente dentro del try, esa es la parte que da problemas 
-porque el endpoint no envia ni el token ni el username, cuando se resuelva eso se deberia testear que cuando recibe los mensajes vaya 
-por los caminos correctos y devuelva lo que tiene que devolver, aparte no estoy seguro de que sea un buen uso el console.log, la parte
-de HTML esta bien y el resto de funciones son correctas
-
-Por ahora lo que esta 100% funcional es verificación de al enviar, ambos campos se encuentren con datos y la respuesta si es que falta 
-completar alguno
-*/
-
-
 import { useState } from 'react';
 import { iniciarSesion } from '../../services/usuarioService';
 import { toast } from 'react-toastify';
@@ -97,7 +87,3 @@ return (
 }
 
 export default LoginPage;
-
-/*function LoginPage() {
-  return <h2>Iniciar sesión</h2>;
-}*/
