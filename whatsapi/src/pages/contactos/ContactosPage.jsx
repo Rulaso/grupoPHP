@@ -2,6 +2,7 @@ import { useState, useEffect} from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { obtenerChats } from '../../services/chatService';
 import ChatComponent from '../../components/ChatComponent'
+import '../../assets/styles/ContactosPage.css';
 
 function ContactosPage(){
   const [chats, setChat] = useState([]);
@@ -28,9 +29,9 @@ function ContactosPage(){
   }
   
   return (
-    <main>
-      <section>
-        <ul>
+    <main className="contactos-page">
+      <section className="contactos-sidebar">
+        <ul className="contactos-lista">
           {chats.map((item) => (
           <li 
             className={Number(item.esta_bloqueado) ? 'listaChatsBloqueados' : 'listaChats'} 
@@ -43,7 +44,7 @@ function ContactosPage(){
           ))}
         </ul>
       </section>
-      <section>
+      <section className="contactos-chat-panel">
           {chatActivo ? (<ChatComponent contactoId={chatActivo.id_otro_usuario} nombreContacto={chatActivo.nombre_otro_usuario}/>) : 'Seleccione un chat'}
       </section>
     </main>

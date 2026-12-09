@@ -1,0 +1,115 @@
+.contactos-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 32px auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #222222;
+}
+
+.contactos-sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border-radius: 12px;
+  border-top: 6px solid #075e54;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.contactos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.listaChats {
+  padding: 14px 18px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  border-left: 4px solid transparent;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #1f2937;
+  cursor: pointer;
+  word-break: break-word;
+  transition: background-color 0.2s ease, border-left-color 0.2s ease;
+}
+
+.listaChats:hover {
+  background-color: #f4f7f6;
+  border-left-color: #075e54;
+}
+
+.listaChatsBloqueados {
+  padding: 14px 18px;
+  background-color: #e5e7eb;
+  border-bottom: 1px solid #d1d5db;
+  border-left: 4px solid #9ca3af;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #3d3e3f;
+  cursor: not-allowed;
+  user-select: none;
+  word-break: break-word;
+}
+
+.contactos-lista li:last-child {
+  border-bottom: none;
+}
+
+.contactos-chat-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 420px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #6b7280;
+  text-align: center;
+}
+
+.contactos-chat-panel:has(.chatPanel) {
+  background-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  align-items: stretch;
+  text-align: left;
+}
+
+.contactos-chat-panel .chatPanel {
+  margin: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .contactos-page {
+    flex-direction: column;
+    margin: 20px auto;
+  }
+
+  .contactos-sidebar {
+    width: 100%;
+    max-height: 260px;
+  }
+
+  .contactos-chat-panel {
+    width: 100%;
+    min-height: 320px;
+  }
+}

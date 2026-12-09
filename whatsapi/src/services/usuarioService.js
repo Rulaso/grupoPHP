@@ -1,4 +1,5 @@
 import api from './api';
+import axios from 'axios';
 
 export async function obtenerUsuarios({ busqueda, orden, pagina, limite = 5, token }) {
     const respuesta = await api.get('/usuarios', {
@@ -49,4 +50,13 @@ export async function listarUsuarios(parametros = {}) {
 export async function eliminarUsuario(id) {
     const respuesta = await api.delete(`/usuarios/${id}`);
     return respuesta.data;
+}
+
+export async function modificarPasswordUsuario(userId, password, token) {
+  const config = {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  };
+
+  const respuesta = await axios.put(`http://localhost:80/usuarios/${userId}`, { password }, config);
+  return respuesta.data;
 }

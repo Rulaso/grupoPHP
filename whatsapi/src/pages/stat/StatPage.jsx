@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { obtenerUsuarios } from '../../services/usuarioService';
+import '../../assets/styles/StatPage.css';
 
 function StatPage() {
   const [busqueda, setBusqueda] = useState('');
@@ -58,9 +59,10 @@ function StatPage() {
   }
 
 return (
-  <main>
-    <section> 
+  <main className="stat-page">
+    <section className="stat-controles"> 
       <input
+        className="stat-buscador"
         type="text"
         value={busqueda}
         onChange={manejarCambioBusqueda}
@@ -68,6 +70,7 @@ return (
       />
 
       <select 
+        className="stat-orden"
         value={orden}
         onChange={(evento) => setOrden(evento.target.value)}
       >
@@ -75,16 +78,16 @@ return (
         <option value="desc">Descendente</option>
       </select>
 
-      <button type="button" onClick={manejarPaginaAnterior} disabled={pagina == 1}>Anterior</button>
+      <button className="stat-btn-paginacion" type="button" onClick={manejarPaginaAnterior} disabled={pagina == 1}>Anterior</button>
 
-      <span>Pagina: {pagina}</span>
+      <span className="stat-pagina-actual">Pagina: {pagina}</span>
 
-      <button type="button" onClick={manejarPaginaSiguiente} disabled={cantPaginas <= pagina}>Siguiente</button>
+      <button className="stat-btn-paginacion" type="button" onClick={manejarPaginaSiguiente} disabled={cantPaginas <= pagina}>Siguiente</button>
 
     </section>
 
-    <section>
-      <table>
+    <section className="stat-tabla-contenedor">
+      <table className="stat-tabla">
         <thead>
           <tr>
             <th>Nombre</th>
@@ -105,7 +108,7 @@ return (
               <td>{item.es_publico ? 'Publico': 'Privado'}</td>
               {esAdminBuscador && <td>{item.cantidad_chats ?? 0}</td>}
               <td>
-                <button type="button" onClick={() => manejarBotonZ(item)}>
+                <button className="stat-btn-accion" type="button" onClick={() => manejarBotonZ(item)}>
                   {estaLogueado ? 'Chat' : ' Ir a login'}
                 </button>
               </td>
