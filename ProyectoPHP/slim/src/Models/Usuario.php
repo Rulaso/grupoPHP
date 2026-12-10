@@ -107,7 +107,7 @@ class Usuario{
         }
 
         $orden = strtolower($orden) == 'desc' ? 'DESC' : 'ASC';
-        $consulta .= " ORDER BY u.username " . $orden;
+        $consulta .= " ORDER BY u.nombre " . $orden;
         $sentencia = $db->prepare($consulta);
 
         foreach($parametros as $clave => $valor){
