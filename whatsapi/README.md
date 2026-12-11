@@ -81,6 +81,16 @@ Permitir que el frontend detecte sesiones vencidas o inválidas mediante el inte
 
 No se modificaron la ruta, el método HTTP ni los parámetros del endpoint.
 
+Comportamiento ante el vencimiento de la sesión:
+
+Una vez vencido el token de autenticación, el cierre de sesión se produce cuando el usuario realiza una nueva petición al backend.
+
+Al recibir una respuesta HTTP 401, el interceptor de Axios detecta que la sesión ha expirado, elimina los datos de autenticación almacenados localmente, notifica al usuario y lo redirige a la página de login.
+
+No se utiliza un temporizador en el frontend para cerrar la sesión automáticamente. Se delega al backend la validación de la vigencia del token, evitando duplicar esta lógica en el frontend.
+
+Aunque la interfaz pueda mostrar temporalmente al usuario como autenticado, el token vencido no permite realizar operaciones que requieran autenticación.
+
 Modificación adicional:
 
 Archivo modificado: ProyectoPHP/slim/src/Models/Usuario.php
