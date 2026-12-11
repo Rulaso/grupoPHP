@@ -84,7 +84,7 @@ class Usuario{
     }
 
     public static function buscarUsuarios($userID, $esAdmin, $username, $orden, $limite, $offset, $db){
-        $consulta = "SELECT u.id, u.nombre, u.es_publico, u.is_admin ";
+        $consulta = "SELECT u.id, u.username, u.nombre, u.es_publico, u.is_admin ";
 
         if($esAdmin){
             $consulta .= ", (
@@ -107,7 +107,7 @@ class Usuario{
         }
 
         $orden = strtolower($orden) == 'desc' ? 'DESC' : 'ASC';
-        $consulta .= " ORDER BY u.nombre " . $orden;
+        $consulta .= " ORDER BY u.username " . $orden;
         $sentencia = $db->prepare($consulta);
 
         foreach($parametros as $clave => $valor){

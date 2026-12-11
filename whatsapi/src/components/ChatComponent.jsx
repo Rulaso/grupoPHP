@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { obtenerHistorial, enviarMensaje, eliminarMensaje, actualizarChat, obtenerChats } from '../services/chatService';
@@ -20,6 +20,9 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin, chatInicia
   const { token, estaLogueado, usuario } = useAuth();
   const navigate = useNavigate();
   const panelRef = useRef(null);
+  const mensajesRef = useRef(null);
+  const scrollPendiente = useRef(null);
+  const cargandoRef = useRef(false);
 
   const esAdmin = esVerdadero(usuario?.is_admin);
   const contactoEsAdminInicial = chatInicial?.otro_es_admin != null
@@ -107,6 +110,7 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin, chatInicia
         const data = await obtenerHistorial(contactoId, LIMITE_MENSAJES, token);
         if (!activo) return;
         const lista = data ?? [];
+        scrollPendiente.current = { tipo: 'final' };
         setMensajes(lista);
         setHayMasMensajes(lista.length === LIMITE_MENSAJES);
       } catch (err) {
@@ -169,14 +173,39 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin, chatInicia
     }
   }, [color]);
 
-  const cargarMensajesAnteriores = async () => {
-    if (cargandoAnteriores || !hayMasMensajes) return;
+  useLayoutEffect(() => {
+  const contenedor = mensajesRef.current;
+  const pendiente = scrollPendiente.current;
 
+  if (!contenedor || !pendiente) return;
+
+  if (pendiente.tipo === 'final') {
+    contenedor.scrollTop = contenedor.scrollHeight;
+  } else if (pendiente.tipo === 'anteriores') {
+    contenedor.scrollTop =
+      pendiente.posicion +
+      contenedor.scrollHeight -
+      pendiente.altura;
+  }
+
+  scrollPendiente.current = null;
+  }, [mensajes]);
+
+  const cargarMensajesAnteriores = async () => {
+    if (cargandoRef.current || !hayMasMensajes) return;
+
+    cargandoRef.current = true;
     setCargandoAnteriores(true);
     setError('');
 
     try {
-      const data = await obtenerHistorial(contactoId, LIMITE_MENSAJES, token, mensajes.length);
+      const data = await obtenerHistorial(
+        contactoId,
+        LIMITE_MENSAJES,
+        token,
+        mensajes.length
+      );
+
       const anteriores = data ?? [];
 
       if (anteriores.length < LIMITE_MENSAJES) {
@@ -184,16 +213,44 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin, chatInicia
       }
 
       if (anteriores.length > 0) {
+        const contenedor = mensajesRef.current;
+
+        if (contenedor) {
+          scrollPendiente.current = {
+            tipo: 'anteriores',
+            altura: contenedor.scrollHeight,
+            posicion: contenedor.scrollTop
+          };
+        }
+
         setMensajes((prev) => {
           const idsExistentes = new Set(prev.map((m) => m.id));
-          const sinDuplicados = anteriores.filter((m) => !idsExistentes.has(m.id));
+          const sinDuplicados = anteriores.filter(
+            (m) => !idsExistentes.has(m.id)
+          );
+
           return [...sinDuplicados, ...prev];
         });
       }
     } catch (err) {
-      setError(obtenerMensajeError(err, 'No se pudieron cargar los mensajes anteriores'));
+      setError(obtenerMensajeError(
+        err,
+        'No se pudieron cargar los mensajes anteriores'
+      ));
     } finally {
+      cargandoRef.current = false;
       setCargandoAnteriores(false);
+    }
+  };
+
+  const manejarScroll = (evento) => {
+    const contenedor = evento.currentTarget;
+
+    if (
+      contenedor.scrollHeight > contenedor.clientHeight &&
+      contenedor.scrollTop <= 10
+    ) {
+      cargarMensajesAnteriores();
     }
   };
 
@@ -208,6 +265,7 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin, chatInicia
         (c) => Number(c.id_otro_usuario) === Number(contactoId)
       ));
 
+      scrollPendiente.current = { tipo: 'final' };
       await recargarMensajes();
       await onChatActualizado?.();
       return true;
@@ -371,7 +429,11 @@ function ChatComponent({ contactoId, nombreContacto, contactoEsAdmin, chatInicia
         {mensajes.length === 0 ? (
           <p>Todavía no hay mensajes</p>
         ) : (
-          <ul className="chatLista">
+          <ul
+            className="chatLista"
+            ref={mensajesRef}
+            onScroll={manejarScroll}
+          >
             {mensajes.map((msg) => {
               const esPropio = Number(msg.enviado_por) !== Number(contactoId);
               const puedeEliminar = esPropio || esAdmin;

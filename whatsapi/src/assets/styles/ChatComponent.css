@@ -275,6 +275,7 @@
   gap: 10px;
   max-height: 420px;
   overflow-y: auto;
+  overflow-anchor: none;
 }
 
 .mensaje-contacto,

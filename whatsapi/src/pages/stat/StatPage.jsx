@@ -102,7 +102,7 @@ return (
       <table className="stat-tabla">
         <thead>
           <tr>
-            <th>Nombre</th>
+            <th>Usuario</th>
             <th>privacidad</th>
             {esAdminBuscador && <th> Cantidad de chats </th>}
             <th>Accion</th>
@@ -115,7 +115,7 @@ return (
               className={Number(item.es_publico) === 0 ? 'usuario privado' : ''}
             >
               <td>
-                {item.nombre} {Number(item.is_admin) === 1 ? '⭐' : ''}
+                {item.username} ({item.nombre}) {Number(item.is_admin) === 1 ? '⭐' : ''}
               </td>
               <td>{Number(item.es_publico) === 1 ? 'Público' : 'Privado'}</td>
               {esAdminBuscador && <td>{item.cantidad_chats ?? 0}</td>}

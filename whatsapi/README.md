@@ -81,6 +81,22 @@ Permitir que el frontend detecte sesiones vencidas o inválidas mediante el inte
 
 No se modificaron la ruta, el método HTTP ni los parámetros del endpoint.
 
+Modificación adicional:
+
+Archivo modificado: ProyectoPHP/slim/src/Models/Usuario.php
+
+Se modificó el método buscarUsuarios() para incluir el campo username en la respuesta del endpoint.
+
+Se estableció el ordenamiento ascendente y descendente utilizando el campo username.
+
+Se permite realizar búsquedas tanto por username como por nombre.
+
+Motivo:
+
+Permitir que el frontend muestre los usuarios con el formato username (nombre) y que el criterio de ordenamiento coincida con el username mostrado en la tabla.
+
+Se conservó el funcionamiento de la paginación y las restricciones de visibilidad de los usuarios.
+
 
 
 ### GET /usuarios/{user_id}
@@ -139,10 +155,14 @@ Permitir eliminar la descripción, restablecer el color predeterminado y respeta
 
 ### DELETE /mensajes/{message_id}
 
-**Tipo de endpoint:** endpoint existente utilizado desde React.
+Tipo de endpoint: endpoint existente utilizado desde React.
 
-**Modo de acceso:**
+Modo de acceso:
 
-Desde el chat, el usuario puede eliminar sus propios mensajes mediante la opción de eliminación correspondiente. La petición se realiza utilizando Axios y el token de autenticación.
+Cada mensaje propio muestra un botón "Eliminar" debajo de su fecha y hora de envío. Al presionar dicho botón, se realiza una petición DELETE a la API REST utilizando Axios y el token de autenticación.
+
+Los usuarios administradores también pueden acceder a esta opción en los mensajes recibidos.
+
+Si la eliminación es exitosa, el mensaje desaparece del chat sin necesidad de recargar la página.
 
 El endpoint recibe el identificador del mensaje que se desea eliminar.
