@@ -93,20 +93,3 @@ function App() {
 }
 
 export default App;
-
-
-/*
-Todos los componentes dentro de AuthProvider acceden a la autenticacion.
-ToastContainer muestra las notificaciones que generamos mediante toast.
-BrowserRouter	Habilita la navegación mediante URL.
-Elemento	Función
-BrowserRouter	Habilita la navegación mediante URL.
-Routes	Agrupa las rutas de la aplicación.
-Route	Define qué componente mostrar en una ruta.
-path	Indica la dirección de la ruta.
-element	Indica qué elemento renderizar.
-index	Define el contenido predeterminado de una ruta padre.
-Outlet	Indica dónde mostrar el contenido de las rutas hijas. 
-Los dos puntos de chat/:id indican que id es un parámetro dinámico.
-path="*" * funciona como una ruta comodín. Si el usuario introduce una dirección que no existe, será redirigido a la página principal.
-*/

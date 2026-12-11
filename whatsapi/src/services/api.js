@@ -46,5 +46,3 @@ api.interceptors.response.use(
 );
 
 export default api;
-
-//api.interceptors.request.use añade automáticamente el token de autenticación a todas las peticiones cuando exista

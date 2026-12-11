@@ -29,9 +29,3 @@ button {
 a {
   color: inherit;
 }
-
-/* * selecciona todos los elementos. 
-# permite seleccionar elemento mediante id.
-. permite seleccionar elemento mediante clase.
-inherit permite heredad de su elemento padre.
-*/

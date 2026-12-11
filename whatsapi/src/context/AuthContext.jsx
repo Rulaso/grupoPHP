@@ -1,22 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-//createContext Crea un contexto para compartir información
-//useContext Permite acceder a la información de un contexto.
-//useState Permite almacenar información que puede cambiar y actualizar la interfaz.
-//useContext y useState se conocen como Hooks de React
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-//useState actualiza un estado e indica que debe actualizar la interfaz
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState(() => {
   const datos = sessionStorage.getItem('usuario');
-    //sessionStorage conserva los datos al recargar la pagina, solo almacena strings
-    //useState pierde los datos al recargar la pagina
   return datos ? JSON.parse(datos) : null;
-    //Los datos estan representados por un objeto JS, por lo que con stringify lo paso a string
-    //JSON.parse convierte ese texto en objeto de nuevo
   });
 
   const [token, setToken] = useState(() => {
@@ -85,7 +76,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ //Con value se indica info y funciones a compartir con otros componentes
+      value={{ 
         usuario,
         token,
         estaLogueado: Boolean(token),

@@ -21,7 +21,6 @@ function LayoutComponent() {
 
     </div>
   );
-  //Outlet será reemplazado visualmente por el componente correspondiente a la ruta activa
 }
 
 export default LayoutComponent;

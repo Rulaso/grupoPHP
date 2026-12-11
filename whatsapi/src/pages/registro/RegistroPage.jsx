@@ -134,7 +134,3 @@ function RegistroPage() {
 }
 
 export default RegistroPage;
-
-
-
-// Los tres puntos (...) se denominan spread operator, permiten combinar los elementos de varios arrays en uno solo.

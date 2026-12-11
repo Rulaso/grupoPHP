@@ -9,5 +9,4 @@ function FooterComponent() {
     </footer>
   );
 }
-//{} permiten ejecutar expresiones de JS en JSX
 export default FooterComponent;

@@ -1,6 +1,4 @@
 import { Link } from 'react-router-dom'; 
-//Sirve para navegar por rutaas de la app en React sin que se recargue toda la pag
-
 import '../assets/styles/Header.css';
 
 function HeaderComponent() {
